@@ -95,7 +95,7 @@
 #endif
 
 /****************** USB OTG MISC CONFIGURATION ********************************/
-#if defined(USB_GPIO_VBUS) && !defined(SAOLALINK_DEVEBOX)
+#if defined(USB_GPIO_VBUS) && !defined(SAOLALINK_DEVEBOX) && !defined(RADIO_SAOLALINKV1)
 #define VBUS_SENSING_ENABLED
 #endif
 
