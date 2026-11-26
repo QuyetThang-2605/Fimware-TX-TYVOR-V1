@@ -38,6 +38,9 @@ void pwrInit()
   pwrOn();
   deveboxPowerButton.reset();
   gpio_init(SAOLALINK_RF_BOOT_GPIO, GPIO_IN, GPIO_PIN_SPEED_LOW);
+#elif defined(RADIO_SAOLALINKV1) && !defined(BOOT)
+  // Latch PD0 POWER_HOLD immediately so USB/reset boot stays powered.
+  pwrOn();
 #endif
 
 #if defined(SD_PRESENT_GPIO)

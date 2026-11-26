@@ -128,6 +128,14 @@ void boardInit()
 {
   LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_SYSCFG);
 
+#if defined(RADIO_SAOLALINKV1) && !defined(SAOLALINK_DEVEBOX)
+  // Initialize PE1 HEARTBEAT LED early so boot activity is visible immediately.
+  RCC->AHB1ENR |= RCC_AHB1ENR_GPIOEEN;
+  (void)RCC->AHB1ENR;
+  GPIOE->MODER = (GPIOE->MODER & ~(3U << 2)) | (1U << 2);
+  GPIOE->ODR |= (1U << 1);
+#endif
+
 #if (defined(RADIO_V14) || defined(RADIO_V14LCD)) && defined(AUDIO_MUTE_GPIO)
   // Amp SD is pulled low (amp on) until driven: mute before anything can pop
   gpio_init(AUDIO_MUTE_GPIO, GPIO_OUT, GPIO_PIN_SPEED_LOW);

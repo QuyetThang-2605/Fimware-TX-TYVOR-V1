@@ -163,7 +163,7 @@ extern "C" {
 
 // Power driver
 #define SOFT_PWR_CTRL
-#if defined(PWR_BUTTON_PRESS) && !defined(RADIO_COMMANDO8) && !defined(SAOLALINK_DEVEBOX)
+#if defined(PWR_BUTTON_PRESS) && !defined(RADIO_COMMANDO8) && !defined(RADIO_SAOLALINKV1)
 #  define STARTUP_ANIMATION
 #endif
 

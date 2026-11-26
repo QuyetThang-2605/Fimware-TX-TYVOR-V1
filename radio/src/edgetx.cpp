@@ -29,6 +29,12 @@
 #endif
 
 #include "edgetx.h"
+#if defined(SAOLALINK_DEVEBOX)
+#include "model_init.h"
+#endif
+#if defined(RADIO_SAOLALINKV1)
+#include "model_init.h"
+#endif
 #include "gui/128x64/tyvor_power.h"
 #include "io/frsky_firmware_update.h"
 #include "hal/adc_driver.h"
@@ -1581,9 +1587,9 @@ uint8_t startOptions = 0;
 void edgeTxInit()
 {
   TRACE("edgeTxInit");
-#if defined(SAOLALINK_DEVEBOX)
-  // Show the branded splash; preserve the existing development checks policy.
-  startOptions |= OPENTX_START_NO_CHECKS;
+#if defined(RADIO_SAOLALINKV1)
+  // Show the branded splash; bypass startup checks and calibration for bare board.
+  startOptions |= OPENTX_START_NO_CHECKS | OPENTX_START_NO_CALIBRATION;
 #endif
 
 #if defined(COLORLCD)
@@ -1611,13 +1617,27 @@ void edgeTxInit()
 #endif
 
   // Load radio.yml so radio settings can be used
-#if defined(RTC_BACKUP_RAM)
+#if defined(SAOLALINK_DEVEBOX)
+  generalDefault(); // Bare board: volatile defaults, no STORAGE warning dialog.
+#else
+#if defined(RADIO_SAOLALINKV1) && !defined(SAOLALINK_DEVEBOX)
+  if (!sdMounted())
+    sdInit();
+  if (sdMounted()) {
+    if (!UNEXPECTED_SHUTDOWN())
+      storageReadRadioSettings(false);
+  } else {
+    startOptions |= OPENTX_START_NO_CALIBRATION;
+    generalDefault();
+  }
+#elif defined(RTC_BACKUP_RAM)
   // Skip loading if EM startup and radio has RTC backup data
   if (!UNEXPECTED_SHUTDOWN())
     storageReadRadioSettings(false);
 #else
   // No RTC backup - try and load even for EM startup
   storageReadRadioSettings(false);
+#endif
 #endif
 
 #if defined(GUI) && !defined(COLORLCD)
@@ -1657,6 +1677,14 @@ void edgeTxInit()
 #endif
 
   // SDCARD related stuff, only enable if normal boot
+#if defined(SAOLALINK_DEVEBOX)
+  if (!UNEXPECTED_SHUTDOWN()) {
+    if (!sdMounted())
+      sdInit();
+    if (sdMounted())
+      logsInit();
+  }
+#else
   if (!UNEXPECTED_SHUTDOWN()) {
 
     if (!sdMounted())
@@ -1664,8 +1692,12 @@ void edgeTxInit()
 
 #if !defined(COLORLCD)
     if (!sdMounted()) {
+#if defined(RADIO_SAOLALINKV1) && !defined(SAOLALINK_DEVEBOX)
+      // Allow booting without SD card so heartbeat LED and OLED remain active.
+#else
       g_eeGeneral.pwrOffSpeed = 2;
       runFatalErrorScreen(STR_NO_SDCARD);
+#endif
     }
 #endif // !defined(COLORLCD)
 
@@ -1686,6 +1718,7 @@ void edgeTxInit()
 
     logsInit();
   }
+#endif // defined(SAOLALINK_DEVEBOX)
 
   luaInitMainState();
 #if defined(COLORLCD) && defined(LUA)
@@ -1696,7 +1729,20 @@ void edgeTxInit()
 #endif
 
   // handling of storage for radios
-#if defined(RTC_BACKUP_RAM) && !defined(SIMU)
+#if defined(SAOLALINK_DEVEBOX)
+  generalDefault();
+  setModelDefaults();
+  setModuleType(INTERNAL_MODULE, MODULE_TYPE_CROSSFIRE);
+  g_model.moduleData[EXTERNAL_MODULE].type = MODULE_TYPE_NONE;
+#else
+#if defined(RADIO_SAOLALINKV1) && !defined(SAOLALINK_DEVEBOX)
+  if (sdMounted()) {
+    storageReadAll();
+  } else {
+    generalDefault();
+    setModelDefaults();
+  }
+#elif defined(RTC_BACKUP_RAM) && !defined(SIMU)
   if (UNEXPECTED_SHUTDOWN()) {
     // SDCARD not available, try to restore last model from RAM
     TRACE("rambackupRestore");
@@ -1708,6 +1754,7 @@ void edgeTxInit()
   }
 #else
   storageReadAll();
+#endif
 #endif
 
   initSerialPorts();
