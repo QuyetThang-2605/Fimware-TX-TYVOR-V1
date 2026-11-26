@@ -32,7 +32,7 @@
 #include "crossfire.h"
 #include "telemetry/crossfire.h"
 
-#if defined(SAOLALINK_DEVEBOX)
+#if defined(RADIO_SAOLALINKV1)
 #include "os/time.h"
 #include "targets/taranis/saolalink_v1/rf_monitor.h"
 DeveboxRFMonitor deveboxRF;
@@ -244,7 +244,7 @@ static void crossfireSendPulses(void* ctx, uint8_t* buffer, int16_t* channels, u
   auto drv = modulePortGetSerialDrv(mod_st->tx);
   auto drv_ctx = modulePortGetCtx(mod_st->tx);
   drv->sendBuffer(drv_ctx, buffer, p_buf - buffer);
-#if defined(SAOLALINK_DEVEBOX)
+#if defined(RADIO_SAOLALINKV1)
   // UART handoffs, not acknowledgements or measured RF transmissions.
   if (module == INTERNAL_MODULE) ++deveboxRF.txQueued;
 #endif
@@ -273,7 +273,7 @@ static uint8_t* _processFrames(void* ctx, uint8_t* buf, uint8_t& len)
     // the buffer by one instead of pkt_len or throwing it all out
     uint8_t declared_len = p_buf[1];
     if (!_validHdr(p_buf) || !_lenIsSane(declared_len)) {
-#if defined(SAOLALINK_DEVEBOX)
+#if defined(RADIO_SAOLALINKV1)
       if (modulePortGetModule((etx_module_state_t*)ctx) == INTERNAL_MODULE)
         ++deveboxRF.framingDrops;
 #endif
@@ -288,7 +288,7 @@ static uint8_t* _processFrames(void* ctx, uint8_t* buf, uint8_t& len)
     }
 
     if (!_checkFrameCRC(p_buf)) {
-#if defined(SAOLALINK_DEVEBOX)
+#if defined(RADIO_SAOLALINKV1)
       if (modulePortGetModule((etx_module_state_t*)ctx) == INTERNAL_MODULE)
         ++deveboxRF.crcErrors;
 #endif
@@ -307,7 +307,7 @@ static uint8_t* _processFrames(void* ctx, uint8_t* buf, uint8_t& len)
     auto mod_st = (etx_module_state_t*)ctx;
     auto module = modulePortGetModule(mod_st);
     lastAlive[module] = get_tmr10ms();                              // valid frame received, note timestamp
-#if defined(SAOLALINK_DEVEBOX)
+#if defined(RADIO_SAOLALINKV1)
     if (module == INTERNAL_MODULE) deveboxRF.validFrame(time_get_ms());
 #endif
     processCrossfireTelemetryFrame(module, p_buf, pkt_len);
@@ -322,7 +322,7 @@ static uint8_t* _processFrames(void* ctx, uint8_t* buf, uint8_t& len)
 static void crossfireProcessFrame(void* ctx, uint8_t* frame, uint8_t frame_len,
                                   uint8_t* buf, uint8_t* p_len)
 {
-#if defined(SAOLALINK_DEVEBOX)
+#if defined(RADIO_SAOLALINKV1)
   if (modulePortGetModule((etx_module_state_t*)ctx) == INTERNAL_MODULE)
     deveboxRF.rxBytes += frame_len;
 #endif
@@ -332,7 +332,7 @@ static void crossfireProcessFrame(void* ctx, uint8_t* frame, uint8_t frame_len,
     if (frame_len == 0) return;
 
     if (!_validHdr(frame)) {
-#if defined(SAOLALINK_DEVEBOX)
+#if defined(RADIO_SAOLALINKV1)
       if (modulePortGetModule((etx_module_state_t*)ctx) == INTERNAL_MODULE)
         deveboxRF.framingDrops += frame_len;
 #endif
@@ -423,11 +423,11 @@ static void* crossfireInit(uint8_t module)
 #if defined(INTERNAL_MODULE_CRSF)
   if (module == INTERNAL_MODULE) {
     params.baudrate = INT_CROSSFIRE_BAUDRATE;
-#if defined(SAOLALINK_DEVEBOX)
+#if defined(RADIO_SAOLALINKV1)
     deveboxRF.beginSession(params.baudrate);
 #endif
     mod_st = modulePortInitSerial(module, ETX_MOD_PORT_UART, &params, false);
-#if defined(SAOLALINK_DEVEBOX)
+#if defined(RADIO_SAOLALINKV1)
     deveboxRF.uartReady = mod_st != nullptr;
 #endif
 
@@ -488,7 +488,7 @@ static void* crossfireInit(uint8_t module)
 static void crossfireDeInit(void* ctx)
 {
   auto mod_st = (etx_module_state_t*)ctx;
-#if defined(SAOLALINK_DEVEBOX)
+#if defined(RADIO_SAOLALINKV1)
   if (modulePortGetModule(mod_st) == INTERNAL_MODULE) deveboxRF.uartReady = false;
 #endif
 

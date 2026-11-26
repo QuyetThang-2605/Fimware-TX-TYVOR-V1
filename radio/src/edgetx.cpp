@@ -462,7 +462,7 @@ void generalDefault()
   }
 #endif
 
-#if defined(SAOLALINK_DEVEBOX)
+#if defined(RADIO_SAOLALINKV1)
   // New-radio defaults only. Never overwrite SD-loaded calibration or mode.
   g_eeGeneral.USBMode = USB_SERIAL_MODE;
   serialSetMode(SP_VCP, UART_MODE_CLI);

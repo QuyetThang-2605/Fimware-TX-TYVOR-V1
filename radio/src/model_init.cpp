@@ -95,7 +95,7 @@ void setDefaultRSSIValues()
 
 void setVendorSpecificModelDefaults(uint8_t id)
 {
-#if defined(SAOLALINK_DEVEBOX)
+#if defined(RADIO_SAOLALINKV1)
   // Apply only when creating a model, not whenever a saved model is loaded.
   setModuleType(INTERNAL_MODULE, MODULE_TYPE_CROSSFIRE);
   g_model.moduleData[EXTERNAL_MODULE].type = MODULE_TYPE_NONE;

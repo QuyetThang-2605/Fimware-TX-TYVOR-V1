@@ -45,11 +45,15 @@
 #include "tasks/mixer_task.h"
 
 #include "cli.h"
+#if defined(RADIO_SAOLALINKV1)
+#include "hal/gpio.h"
+#include "stm32_gpio.h"
+#include "targets/taranis/saolalink_v1/rf_monitor.h"
+#endif
 #if defined(SAOLALINK_DEVEBOX)
 #include "targets/taranis/saolalink_v1/devebox_keys.h"
 #include "targets/taranis/saolalink_v1/button_monitor.h"
 #include "targets/taranis/saolalink_v1/gimbal_monitor.h"
-#include "targets/taranis/saolalink_v1/rf_monitor.h"
 #include "hal/rotary_encoder.h"
 #endif
 
@@ -2467,7 +2471,9 @@ static int cliPower(const char** argv)
   printPower(true);
   return 0;
 }
+#endif
 
+#if defined(RADIO_SAOLALINKV1)
 static bool rfWatch = true, rfMonitorReady = false;
 static uint32_t rfPollAt = 0, rfPrintAt = 0;
 static uint8_t rfLastControl = 0;
@@ -2560,7 +2566,9 @@ static int cliRF(const char** argv)
   printRF(true);
   return 0;
 }
+#endif
 
+#if defined(SAOLALINK_DEVEBOX)
 static void printButtons(uint32_t state, uint32_t mask, bool snapshot)
 {
   for (unsigned i = 0; i < deveboxKeyCount; ++i) {
@@ -2630,6 +2638,8 @@ const CliCommand cliCommands[] = {
   { "switches", cliSwitches, "[on|off] SA/SB/SC/SD positions and GPIO change logs" },
   { "pots", cliPots, "[on|off] S1/S2 ADC values and automatic change logs" },
   { "power", cliPower, "[on|off] PD1 button / PD0 HOLD logs; does not switch power" },
+#endif
+#if defined(RADIO_SAOLALINKV1)
   { "rf", cliRF, "[status|on|off|watch on|watch off] Internal CRSF diagnostics/control" },
 #endif
 #if defined(CLI_INPUT_INJECT)
@@ -2777,6 +2787,8 @@ static void cliTask()
     pollSwitchMonitor();
     pollPotMonitor();
     pollPowerMonitor();
+#endif
+#if defined(RADIO_SAOLALINKV1)
     pollRFMonitor();
 #endif
 
