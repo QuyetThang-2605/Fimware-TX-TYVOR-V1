@@ -7,10 +7,6 @@
 #undef PWR_SWITCH_GPIO
 #define PWR_SWITCH_GPIO GPIO_PIN(GPIOD, 1)
 
-// BOOT circuitry is not verified. Do not clamp ESP32 GPIO0 LOW or back-power it.
-#define SAOLALINK_RF_BOOT_GPIO GPIO_PIN(GPIOB, 1)
-#undef INTMODULE_BOOTCMD_GPIO
-
 // Six-pin external SPI socket has no card-detect contact.
 #undef SD_PRESENT_GPIO
 
@@ -24,6 +20,10 @@
 #undef ROTARY_ENCODER_EXTI_SYS_LINE2
 #define ROTARY_ENCODER_EXTI_SYS_LINE2 LL_SYSCFG_EXTI_LINE14
 #endif
+
+// Keep PB1 (INT_RF_BOOT) HI-Z so it never clamps the ELRS ESP32 GPIO0 LOW.
+#define SAOLALINK_RF_BOOT_GPIO GPIO_PIN(GPIOB, 1)
+#undef INTMODULE_BOOTCMD_GPIO
 
 // 128x64 SSD1309 SPI OLED on SPI3 (PA15 CS, PC10 SCK, PC11 DC, PC12 MOSI, PD12 RES).
 #define SSD1309_LCD

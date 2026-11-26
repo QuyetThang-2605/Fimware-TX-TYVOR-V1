@@ -41,6 +41,7 @@ void pwrInit()
 #elif defined(RADIO_SAOLALINKV1) && !defined(BOOT)
   // Latch PD0 POWER_HOLD immediately so USB/reset boot stays powered.
   pwrOn();
+  gpio_init(SAOLALINK_RF_BOOT_GPIO, GPIO_IN, GPIO_PIN_SPEED_LOW);
 #endif
 
 #if defined(SD_PRESENT_GPIO)
