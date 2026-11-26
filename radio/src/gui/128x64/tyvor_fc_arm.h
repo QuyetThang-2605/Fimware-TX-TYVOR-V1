@@ -64,7 +64,7 @@ inline void tyvorEncodeFcArmConfig(char (&text)[40], const TyvorFcArmConfig& c)
            unsigned(c.sensor), unsigned(c.modules), unsigned(c.verified));
 }
 
-#if defined(RADIO_SAOLALINKV1) && defined(SAOLALINK_DEVEBOX) && LCD_W == 128
+#if defined(RADIO_SAOLALINKV1) && LCD_W == 128
 #define TYVOR_FC_ARM_UI
 void tyvorFcArmModelLoaded(bool valid = true);
 TyvorArmState tyvorHomeFcArm();

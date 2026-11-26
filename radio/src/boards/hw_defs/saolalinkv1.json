@@ -66,6 +66,18 @@
         "default": "POT"
       },
       {
+        "name": "P2",
+        "type": "FLEX",
+        "adc": "MAIN",
+        "gpio": "GPIOA",
+        "pin": "LL_GPIO_PIN_6",
+        "channel": "LL_ADC_CHANNEL_6",
+        "inverted": false,
+        "label": "S2",
+        "short_label": "2",
+        "default": "POT"
+      },
+      {
         "name": "VBAT",
         "type": "VBAT",
         "adc": "MAIN",
@@ -157,6 +169,20 @@
       "gpio": "GPIOE",
       "pin": "LL_GPIO_PIN_7",
       "is_cfs": false
+    },
+    {
+      "name": "SF",
+      "type": "2POS",
+      "flags": 0,
+      "inverted": false,
+      "default": "2POS",
+      "display": [
+        1,
+        2
+      ],
+      "gpio": "GPIOA",
+      "pin": "LL_GPIO_PIN_10",
+      "is_cfs": false
     }
   ],
   "keys": [
@@ -169,8 +195,8 @@
       "label": "RTN"
     },
     {
-      "gpio": "GPIOA",
-      "pin": "LL_GPIO_PIN_13",
+      "gpio": "GPIOD",
+      "pin": "LL_GPIO_PIN_14",
       "active_low": true,
       "key": "KEY_ENTER",
       "name": "ENTER",
@@ -209,8 +235,8 @@
       "label": "TELE"
     },
     {
-      "gpio": "GPIOB",
-      "pin": "LL_GPIO_PIN_4",
+      "gpio": "GPIOE",
+      "pin": "LL_GPIO_PIN_10",
       "active_low": true,
       "key": "KEY_SYS",
       "name": "SYS",
@@ -287,10 +313,7 @@
     "backlight_bdtr": "TIM_BDTR_MOE"
   },
   "leds": {
-    "status_leds": true,
-    "led_red_gpio": "GPIO_PIN(GPIOE, 13)",
-    "led_green_gpio": "GPIO_PIN(GPIOE, 2)",
-    "led_blue_gpio": "GPIO_PIN(GPIOA, 7)"
+    "status_leds": false
   },
   "hardware": {
     "has_audio_mute": true,
@@ -318,10 +341,10 @@
     "rotary_encoder_inverted": true,
     "rotary_encoder_gpio": "GPIOE",
     "rotary_encoder_gpio_pin_a": "LL_GPIO_PIN_9",
-    "rotary_encoder_gpio_pin_b": "LL_GPIO_PIN_10",
-    "rotary_encoder_position": "((ROTARY_ENCODER_GPIO->IDR >> 9) & 0x03)",
+    "rotary_encoder_gpio_pin_b": "LL_GPIO_PIN_14",
+    "rotary_encoder_position": "(((ROTARY_ENCODER_GPIO->IDR >> 9) & 1U) | ((ROTARY_ENCODER_GPIO->IDR >> 13) & 2U))",
     "rotary_encoder_exti_line1": "LL_EXTI_LINE_9",
-    "rotary_encoder_exti_line2": "LL_EXTI_LINE_10",
+    "rotary_encoder_exti_line2": "LL_EXTI_LINE_14",
     "exti": [
       {
         "irq": "EXTI9_5_IRQ",
@@ -334,7 +357,7 @@
     ],
     "rotary_encoder_exti_port": "LL_SYSCFG_EXTI_PORTE",
     "rotary_encoder_exti_sys_line1": "LL_SYSCFG_EXTI_LINE9",
-    "rotary_encoder_exti_sys_line2": "LL_SYSCFG_EXTI_LINE10",
+    "rotary_encoder_exti_sys_line2": "LL_SYSCFG_EXTI_LINE14",
     "rotary_encoder_timer": "TIM5",
     "rotary_encoder_timer_irqn": "TIM5_IRQn",
     "rotary_encoder_timer_irqhandler": "TIM5_IRQHandler"

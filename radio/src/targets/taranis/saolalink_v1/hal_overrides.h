@@ -23,16 +23,19 @@
 #define ROTARY_ENCODER_EXTI_LINE2 LL_EXTI_LINE_14
 #undef ROTARY_ENCODER_EXTI_SYS_LINE2
 #define ROTARY_ENCODER_EXTI_SYS_LINE2 LL_SYSCFG_EXTI_LINE14
+#endif
 
-// External 128x64 SSD1309 SPI module, powered directly by its 5V supply.
-// Retain Pocket SPI3 pins; this module has no MCU-controlled OLED supply pin.
+// 128x64 SSD1309 SPI OLED on SPI3 (PA15 CS, PC10 SCK, PC11 DC, PC12 MOSI, PD12 RES).
 #define SSD1309_LCD
-// New enclosure mount: turn the previous A0/C0 image another 180 degrees.
 #undef SAOLALINK_OLED_ROTATE_180
 #undef OLED_SCREEN
 #define OLED_SCREEN true
 #undef LCD_SPI_PRESCALER
 #define LCD_SPI_PRESCALER (SPI_CR1_BR_1 | SPI_CR1_BR_0) // APB1 / 16 = 2.625 MHz
+
+#if !defined(SAOLALINK_DEVEBOX)
+// Custom SaolaLink V1 PCB: dedicated HEARTBEAT LED on PE1.
+#define SAOLALINK_HEARTBEAT_LED_PIN 1
 #endif
 
 // SaolaLink V1 currently inherits the Pocket-compatible shared HAL.

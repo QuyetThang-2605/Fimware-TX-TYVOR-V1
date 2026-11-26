@@ -78,7 +78,7 @@ class TyvorFlightClock {
   uint32_t lastTick=0;
 };
 
-#if defined(RADIO_SAOLALINKV1) && defined(SAOLALINK_DEVEBOX) && LCD_W == 128
+#if defined(RADIO_SAOLALINKV1) && LCD_W == 128
 #define TYVOR_FLIGHT_TIMER_UI
 void tyvorFlightTimerModelLoaded(bool valid=true);
 void tyvorFlightTimerPoll();

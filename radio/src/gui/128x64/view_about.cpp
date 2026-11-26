@@ -42,7 +42,7 @@ void menuAboutView(event_t event)
       break;
   }
 
-#if defined(SAOLALINK_DEVEBOX)
+#if defined(RADIO_SAOLALINKV1)
   lcdDrawText(LCD_W / 2, 4, "TYVOR", DBLSIZE | CENTERED);
   lcdDrawText(ABOUT_INDENT, 26, ABOUT_VERSION_1, SMLSIZE);
   lcdDrawText(ABOUT_INDENT, 46, ABOUT_VERSION_2, SMLSIZE);

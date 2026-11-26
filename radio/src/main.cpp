@@ -596,6 +596,15 @@ void perMain()
     GPIOA->MODER = (GPIOA->MODER & ~(3U << 2)) | (1U << 2);
     GPIOA->ODR ^= (1U << 1); // Existing DevEBox LED, confirms EdgeTX main task runs.
   }
+#elif defined(RADIO_SAOLALINKV1) && !defined(SIMU)
+  static tmr10ms_t last_led = 0;
+  if (get_tmr10ms() - last_led >= 50) {
+    last_led = get_tmr10ms();
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIOEEN;
+    (void)RCC->AHB1ENR;
+    GPIOE->MODER = (GPIOE->MODER & ~(3U << 2)) | (1U << 2);
+    GPIOE->ODR ^= (1U << 1); // SaolaLink V1 PCB HEARTBEAT LED on PE1.
+  }
 #endif
   DEBUG_TIMER_START(debugTimerPerMain1);
 

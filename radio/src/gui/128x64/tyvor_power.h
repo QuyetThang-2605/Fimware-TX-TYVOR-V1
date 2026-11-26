@@ -1,7 +1,7 @@
 /* TYVOR power presentation, restricted to the DevEBox monochrome UI. */
 #pragma once
 
-#if defined(RADIO_SAOLALINKV1) && defined(SAOLALINK_DEVEBOX) && LCD_W == 128 && LCD_H == 64
+#if defined(RADIO_SAOLALINKV1) && LCD_W == 128 && LCD_H == 64
 #define TYVOR_POWER_UI
 
 // Starting zero-frame may be painted during init; timed overlay starts only when

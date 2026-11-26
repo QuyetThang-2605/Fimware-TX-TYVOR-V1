@@ -24,7 +24,7 @@
 
 const unsigned char splashdata[]  = {
   'S','P','S',0,
-#if defined(SAOLALINK_DEVEBOX)
+#if defined(RADIO_SAOLALINKV1)
   #include "bitmaps/128x64/tyvor_owl.lbm"
 #else
   #include "bitmaps/128x64/splash.lbm"
@@ -54,7 +54,7 @@ void drawTyvorBrand(coord_t y)
 static void drawSplashFrame()
 {
   lcdClear();
-#if defined(SAOLALINK_DEVEBOX)
+#if defined(RADIO_SAOLALINKV1)
   // The asset is white on black; the 1-bit encoder maps dark pixels to 1.
   lcdDraw1bitBitmap(0, 0, splash_lbm, 0, INVERS);
 #if defined(TYVOR_POWER_UI)

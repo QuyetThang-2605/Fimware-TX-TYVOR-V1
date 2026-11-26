@@ -198,7 +198,7 @@ void drawShutdownAnimation(uint32_t duration, uint32_t totalDuration,
       lcdDrawFilledRect(LCD_W / 2 - 18 + 10 * i, LCD_H / 2 - 3, 6, 6, SOLID, 0);
     }
   }
-#if defined(SAOLALINK_DEVEBOX)
+#if defined(RADIO_SAOLALINKV1)
   lcdDrawText(LCD_W / 2, 8, "TYVOR", DBLSIZE | CENTERED);
 #endif
   if (message) {

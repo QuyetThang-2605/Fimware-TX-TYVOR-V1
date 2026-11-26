@@ -75,7 +75,7 @@ static bool isAsteriskDisplayed() {
 #endif
 
 
-#if defined(RADIO_SAOLALINKV1) && defined(SAOLALINK_DEVEBOX)
+#if defined(RADIO_SAOLALINKV1)
 #define TYVOR_HOME
 #include "tyvor_home.h"
 #include "tyvor_flight_timer.h"
