@@ -1623,8 +1623,14 @@ void edgeTxInit()
 #if defined(RADIO_SAOLALINKV1) && !defined(SAOLALINK_DEVEBOX)
   if (!sdMounted())
     sdInit();
-  startOptions |= OPENTX_START_NO_CALIBRATION;
-  generalDefault();
+  bool hasSavedRadio = sdMounted() && (f_stat("/RADIO/radio.yml", nullptr) == FR_OK);
+  if (hasSavedRadio) {
+    if (!UNEXPECTED_SHUTDOWN())
+      storageReadRadioSettings(false);
+  } else {
+    startOptions |= OPENTX_START_NO_CALIBRATION;
+    generalDefault();
+  }
 #elif defined(RTC_BACKUP_RAM)
   // Skip loading if EM startup and radio has RTC backup data
   if (!UNEXPECTED_SHUTDOWN())
@@ -1731,10 +1737,22 @@ void edgeTxInit()
   g_model.moduleData[EXTERNAL_MODULE].type = MODULE_TYPE_NONE;
 #else
 #if defined(RADIO_SAOLALINKV1) && !defined(SAOLALINK_DEVEBOX)
-  generalDefault();
-  setModelDefaults();
-  setModuleType(INTERNAL_MODULE, MODULE_TYPE_CROSSFIRE);
-  g_model.moduleData[EXTERNAL_MODULE].type = MODULE_TYPE_NONE;
+  if (hasSavedRadio) {
+    storageReadAll();
+  } else {
+    generalDefault();
+    setModelDefaults();
+    setModuleType(INTERNAL_MODULE, MODULE_TYPE_CROSSFIRE);
+    g_model.moduleData[EXTERNAL_MODULE].type = MODULE_TYPE_NONE;
+    if (sdMounted()) {
+      storageDirty(EE_GENERAL | EE_MODEL);
+    }
+  }
+  // Automatically discover CRSF telemetry sensors (RQly, RxBt, FM, Sats, Alt)
+  // when the model has no sensors configured yet so HOME displays live data.
+  if (!g_model.telemetrySensors[0].isAvailable()) {
+    allowNewSensors = true;
+  }
 #elif defined(RTC_BACKUP_RAM) && !defined(SIMU)
   if (UNEXPECTED_SHUTDOWN()) {
     // SDCARD not available, try to restore last model from RAM
