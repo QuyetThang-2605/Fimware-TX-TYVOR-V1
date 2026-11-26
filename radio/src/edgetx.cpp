@@ -1623,13 +1623,8 @@ void edgeTxInit()
 #if defined(RADIO_SAOLALINKV1) && !defined(SAOLALINK_DEVEBOX)
   if (!sdMounted())
     sdInit();
-  if (sdMounted()) {
-    if (!UNEXPECTED_SHUTDOWN())
-      storageReadRadioSettings(false);
-  } else {
-    startOptions |= OPENTX_START_NO_CALIBRATION;
-    generalDefault();
-  }
+  startOptions |= OPENTX_START_NO_CALIBRATION;
+  generalDefault();
 #elif defined(RTC_BACKUP_RAM)
   // Skip loading if EM startup and radio has RTC backup data
   if (!UNEXPECTED_SHUTDOWN())
@@ -1736,12 +1731,10 @@ void edgeTxInit()
   g_model.moduleData[EXTERNAL_MODULE].type = MODULE_TYPE_NONE;
 #else
 #if defined(RADIO_SAOLALINKV1) && !defined(SAOLALINK_DEVEBOX)
-  if (sdMounted()) {
-    storageReadAll();
-  } else {
-    generalDefault();
-    setModelDefaults();
-  }
+  generalDefault();
+  setModelDefaults();
+  setModuleType(INTERNAL_MODULE, MODULE_TYPE_CROSSFIRE);
+  g_model.moduleData[EXTERNAL_MODULE].type = MODULE_TYPE_NONE;
 #elif defined(RTC_BACKUP_RAM) && !defined(SIMU)
   if (UNEXPECTED_SHUTDOWN()) {
     // SDCARD not available, try to restore last model from RAM
