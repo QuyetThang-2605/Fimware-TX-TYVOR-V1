@@ -27,6 +27,11 @@ constexpr coord_t CHANNEL_BAR_WIDTH = 70;
 
 static bool mixersView = false;
 
+void setChannelsMonitorMixersView(bool mixers)
+{
+  mixersView = mixers;
+}
+
 #if defined(RADIO_SAOLALINKV1) && LCD_W == 128
 #define TYVOR_CHANNEL_MONITOR
 // Diagnostic banks are independent of the legacy saved HOME view.

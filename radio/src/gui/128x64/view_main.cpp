@@ -514,10 +514,15 @@ void displayBattVoltage()
 
 #define displayVoltageOrAlarm() displayBattVoltage()
 
+#if defined(TYVOR_HOME)
+extern void setChannelsMonitorMixersView(bool mixers);
+#endif
+
 void onMainViewMenu(const char * result)
 {
 #if defined(TYVOR_HOME)
   if (result == STR_CHANNELS_MONITOR) {
+    setChannelsMonitorMixersView(false);
     pushMenu(menuChannelsView);
   }
   else
@@ -648,7 +653,12 @@ void menuMainView(event_t event)
       // TODO try to split those 2 cases on 9X
     case EVT_KEY_PREVIOUS_VIEW:
     case EVT_KEY_NEXT_VIEW:
-#if !defined(TYVOR_HOME)
+#if defined(TYVOR_HOME)
+      if (event == EVT_KEY_PREVIOUS_VIEW) {
+        setChannelsMonitorMixersView(true);
+        pushMenu(menuChannelsView);
+      }
+#else
       // TODO try to split those 2 cases on 9X
       g_eeGeneral.view = (event == EVT_KEY_PREVIOUS_VIEW ? (view_base == VIEW_COUNT - 1 ? 0 : view_base + 1) : (view_base == 0 ? VIEW_COUNT - 1 : view_base -
                                                                                                                                                   1));
