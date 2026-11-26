@@ -48,12 +48,12 @@
 #if defined(RADIO_SAOLALINKV1)
 #include "hal/gpio.h"
 #include "stm32_gpio.h"
+#include "targets/taranis/saolalink_v1/gimbal_monitor.h"
 #include "targets/taranis/saolalink_v1/rf_monitor.h"
 #endif
 #if defined(SAOLALINK_DEVEBOX)
 #include "targets/taranis/saolalink_v1/devebox_keys.h"
 #include "targets/taranis/saolalink_v1/button_monitor.h"
-#include "targets/taranis/saolalink_v1/gimbal_monitor.h"
 #include "hal/rotary_encoder.h"
 #endif
 
@@ -2223,7 +2223,9 @@ static int cliEncoder(const char**)
   printEncoder(true);
   return 0;
 }
+#endif
 
+#if defined(RADIO_SAOLALINKV1)
 static bool joyWatch = true;
 static bool joyMonitorReady = false;
 static DeveboxGimbalMonitor joyMonitor;
@@ -2231,8 +2233,13 @@ static DeveboxGimbalMonitor joyMonitor;
 static void printGimbals(bool force)
 {
   static const char* const names[] = {
+#if defined(SAOLALINK_DEVEBOX)
     "LH(PA3/ADC1_IN3)", "LV(PA2/ADC1_IN2)",
     "RV(PC1/ADC1_IN11)", "RH(PC2/ADC1_IN12)"
+#else
+    "LH(PA3/ADC1_IN3)", "LV(PA2/ADC1_IN2)",
+    "RV(PA0/ADC1_IN0)", "RH(PA1/ADC1_IN1)"
+#endif
   };
   static_assert(ADC_MAIN_LH == 0 && ADC_MAIN_LV == 1 &&
                 ADC_MAIN_RV == 2 && ADC_MAIN_RH == 3, "Unexpected stick order");
@@ -2284,7 +2291,9 @@ static int cliJoy(const char** argv)
   printGimbals(true);
   return 0;
 }
+#endif
 
+#if defined(SAOLALINK_DEVEBOX)
 static bool switchesWatch = true, switchesMonitorReady = false;
 static DeveboxButtonMonitor switchesMonitor;
 
@@ -2634,12 +2643,12 @@ const CliCommand cliCommands[] = {
   { "devboard", cliDevBoard, "EdgeTX development board identity" },
   { "buttons", cliButtons, "[on|off] Seven physical keys and encoder change logs" },
   { "encoder", cliEncoder, "Physical encoder A/B levels and decoded count" },
-  { "joy", cliJoy, "[on|off] Four gimbal ADC values and automatic change logs" },
   { "switches", cliSwitches, "[on|off] SA/SB/SC/SD positions and GPIO change logs" },
   { "pots", cliPots, "[on|off] S1/S2 ADC values and automatic change logs" },
   { "power", cliPower, "[on|off] PD1 button / PD0 HOLD logs; does not switch power" },
 #endif
 #if defined(RADIO_SAOLALINKV1)
+  { "joy", cliJoy, "[on|off] Four gimbal ADC values and automatic change logs" },
   { "rf", cliRF, "[status|on|off|watch on|watch off] Internal CRSF diagnostics/control" },
 #endif
 #if defined(CLI_INPUT_INJECT)
@@ -2783,12 +2792,12 @@ static void cliTask()
     size_t xReceivedBytes = xStreamBufferReceive(cliRxBuffer, &c, 1, xTimeout);
 #if defined(SAOLALINK_DEVEBOX)
     pollButtonMonitor(); // Print from the CLI task only, never a GPIO/timer ISR.
-    pollGimbalMonitor();
     pollSwitchMonitor();
     pollPotMonitor();
     pollPowerMonitor();
 #endif
 #if defined(RADIO_SAOLALINKV1)
+    pollGimbalMonitor();
     pollRFMonitor();
 #endif
 
