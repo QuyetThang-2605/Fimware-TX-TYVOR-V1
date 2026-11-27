@@ -469,6 +469,9 @@ void generalDefault()
   g_eeGeneral.pwrOffSpeed = 0; // YAML delay 0 means hold for 2 seconds.
   g_eeGeneral.internalModule = MODULE_TYPE_CROSSFIRE;
   g_eeGeneral.internalModuleBaudrate = CROSSFIRE_INDEX_TO_STORE(1); // 400 kbaud
+  g_eeGeneral.speakerVolume = VOLUME_LEVEL_MAX - VOLUME_LEVEL_DEF; // 100% speaker volume
+  g_eeGeneral.beepVolume = 2; // max beep gain
+  g_eeGeneral.wavVolume = 2;  // max WAV gain
 #endif
 
   g_eeGeneral.chkSum = 0xFFFF;
@@ -1804,7 +1807,17 @@ void edgeTxInit()
 
 #if defined(GUI)
     if (!calibration_needed && !(startOptions & OPENTX_START_NO_SPLASH)) {
-#if !defined(SAOLALINK_DEVEBOX)
+#if defined(RADIO_SAOLALINKV1) && !defined(SAOLALINK_DEVEBOX)
+      if (!g_eeGeneral.dontPlayHello) {
+        if (sdMounted() && f_stat("/SOUNDS/en/SYSTEM/hello.wav", nullptr) == FR_OK) {
+          AUDIO_HELLO();
+        } else {
+          // Built-in TYVOR Owl Hoot startup signature ("Hoo - Hoooo~")
+          audioQueue.playTone(540, 140, 90, 0, -4);
+          audioQueue.playTone(580, 320, 40, 0, -5);
+        }
+      }
+#elif !defined(SAOLALINK_DEVEBOX)
       // Enabling the DevEBox splash must not enable startup audio.
       if (!g_eeGeneral.dontPlayHello) AUDIO_HELLO();
 #endif
