@@ -366,9 +366,8 @@ void checkStorageUpdate()
 
 static bool storageUpdateAllowed()
 {
-#if defined(SAOLALINK_DEVEBOX)
-  // No VBUS sense: usbPlugged() is always true on this board. CDC/HID may
-  // coexist with settings writes; only USB mass storage owns the SD card.
+#if defined(RADIO_SAOLALINKV1)
+  // CDC/HID may coexist with settings writes; only USB mass storage owns the SD card.
   return getSelectedUsbMode() != USB_MASS_STORAGE_MODE;
 #else
   return !usbPlugged() || getSelectedUsbMode() == USB_UNSELECTED_MODE;
@@ -379,6 +378,10 @@ static bool storageUpdateAllowed()
 
 void checkBatteryAlarms()
 {
+#if defined(RADIO_SAOLALINKV1) && !defined(SAOLALINK_DEVEBOX)
+  // Do not sound the 2S low-battery beep when running on USB power without a 2S pack (< 5.0V).
+  if (g_vbat100mV < 50) return;
+#endif
   // TRACE("checkBatteryAlarms()");
   if (IS_TXBATT_WARNING()) {
     AUDIO_TX_BATTERY_LOW();
