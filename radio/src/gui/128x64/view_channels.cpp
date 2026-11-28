@@ -134,10 +134,15 @@ void menuChannelsView(event_t event)
     case EVT_KEY_BREAK(KEY_EXIT):
       popMenu();
       break;
+#if defined(RADIO_SAOLALINKV1)
+    case EVT_KEY_LONG(KEY_EXIT):
+      if (menuLevel > 1) menuLevel = 1;
+      popMenu();
+      break;
+#endif
 
     case EVT_KEY_NEXT_PAGE:
 #if defined(TYVOR_CHANNEL_MONITOR)
-    case EVT_KEY_NEXT_VIEW:
       channelsPage = (channelsPage + 1) % 4;
 #else
       g_eeGeneral.view = (g_eeGeneral.view + (4 * ALTERNATE_VIEW) + ALTERNATE_VIEW) % (4 * ALTERNATE_VIEW);
@@ -146,9 +151,6 @@ void menuChannelsView(event_t event)
 
     case EVT_KEY_PREVIOUS_PAGE:
 #if defined(TYVOR_CHANNEL_MONITOR)
-#if defined(EVT_KEY_PREVIOUS_VIEW)
-    case EVT_KEY_PREVIOUS_VIEW:
-#endif
       channelsPage = (channelsPage + 3) % 4;
 #else
       g_eeGeneral.view = (g_eeGeneral.view + (4 * ALTERNATE_VIEW) - ALTERNATE_VIEW) % (4 * ALTERNATE_VIEW);

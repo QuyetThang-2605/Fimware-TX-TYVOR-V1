@@ -84,8 +84,9 @@ void setSelectedUsbMode(int mode)
 #if defined(USB_GPIO_VBUS)
 int usbPlugged()
 {
-#if defined(SAOLALINK_DEVEBOX) || defined(RADIO_SAOLALINKV1)
-  // Allow USB CDC enumeration without depending on PA9 VBUS sensing threshold.
+#if defined(SAOLALINK_DEVEBOX)
+  // Board has no VBUS sense on PA9. Dev profile assumes USB power and never
+  // uses this value for charge detection. Production V1 PCB uses PA9 divider.
   return 1;
 #endif
 #if defined(DEBUG_DISABLE_USB) && !defined(BOOT)

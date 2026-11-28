@@ -464,7 +464,11 @@ void generalDefault()
 
 #if defined(RADIO_SAOLALINKV1)
   // New-radio defaults only. Never overwrite SD-loaded calibration or mode.
+#if defined(SAOLALINK_DEVEBOX)
   g_eeGeneral.USBMode = USB_SERIAL_MODE;
+#else
+  g_eeGeneral.USBMode = USB_UNSELECTED_MODE; // Ask (HID / SD / Serial) on USB plug
+#endif
   serialSetMode(SP_VCP, UART_MODE_CLI);
   g_eeGeneral.pwrOffSpeed = 0; // YAML delay 0 means hold for 2 seconds.
   g_eeGeneral.internalModule = MODULE_TYPE_CROSSFIRE;

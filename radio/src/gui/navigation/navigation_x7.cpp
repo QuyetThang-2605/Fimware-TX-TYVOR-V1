@@ -246,6 +246,9 @@ void check(event_t event, uint8_t curr, const MenuHandler *menuTab,
 
     case EVT_KEY_LONG(KEY_EXIT):
       s_editMode = 0; // TODO needed? we call ENTRY_UP after which does the same
+#if defined(RADIO_SAOLALINKV1)
+      if (menuLevel > 1) menuLevel = 1;
+#endif
       popMenu();
       break;
 
