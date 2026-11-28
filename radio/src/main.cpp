@@ -169,6 +169,10 @@ class UsbSDConnected : public Window
 static UsbSDConnected* usbConnectedWindow = nullptr;
 #endif
 
+#if defined(TYVOR_POWER_UI)
+extern bool isTyvorStartupActive();
+#endif
+
 void handleUsbConnection()
 {
 #if defined(STM32) && !defined(SIMU)
@@ -196,7 +200,10 @@ void handleUsbConnection()
   if (!_usbDisabled && !usbStarted() && usbPlugged()) {
     if (getSelectedUsbMode() == USB_UNSELECTED_MODE) {
       if (g_eeGeneral.USBMode == USB_UNSELECTED_MODE) {
-        openUsbMenu();
+#if defined(TYVOR_POWER_UI)
+        if (!isTyvorStartupActive())
+#endif
+          openUsbMenu();
       } else {
         setSelectedUsbMode(g_eeGeneral.USBMode);
       }

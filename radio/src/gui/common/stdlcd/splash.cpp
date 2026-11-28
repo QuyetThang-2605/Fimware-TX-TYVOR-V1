@@ -30,6 +30,11 @@ static bool tyvorStartupReady = false;
 static tmr10ms_t tyvorStartupStart;
 static tmr10ms_t tyvorStartupElapsed = 0;
 
+bool isTyvorStartupActive()
+{
+  return splashStarted && tyvorStartupReady;
+}
+
 bool drawTyvorStartup(bool interrupted)
 {
   // A cancelled power-button hold must start its next animation at a full ring again.
