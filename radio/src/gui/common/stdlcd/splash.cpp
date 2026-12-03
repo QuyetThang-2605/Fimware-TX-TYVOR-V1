@@ -44,14 +44,11 @@ bool drawTyvorStartup(bool interrupted)
   // Monotonic, single-shot presentation even if the caller repeats a frame.
   tmr10ms_t elapsed = get_tmr10ms() - tyvorStartupStart;
   elapsed = tyvorStartupElapsed = max(elapsed, tyvorStartupElapsed);
-  if (interrupted || elapsed >= 270) {
+  if (interrupted || elapsed >= 80) {
     splashStarted = tyvorStartupReady = false;
     return false;
   }
-  if (elapsed < 120)
-    drawTyvorPowerFrame(elapsed, 120, false);
-  else
-    drawTyvorSplashFrame();  // Original owl for 150 ticks, then idle HOME.
+  drawTyvorSplashFrame();  // TYVOR owl for 0.8s after init, then idle HOME.
   return true;
 }
 #endif

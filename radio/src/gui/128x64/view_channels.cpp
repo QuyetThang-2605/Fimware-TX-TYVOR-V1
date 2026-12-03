@@ -44,6 +44,12 @@ void menuChannelsViewCommon(event_t event)
 
   switch (event) {
     case EVT_KEY_BREAK(KEY_ENTER):
+#if defined(TYVOR_CHANNEL_MONITOR)
+    case EVT_KEY_NEXT_VIEW:
+#if defined(EVT_KEY_PREVIOUS_VIEW)
+    case EVT_KEY_PREVIOUS_VIEW:
+#endif
+#endif
       mixersView = !mixersView;
       break;
   }

@@ -520,13 +520,6 @@ extern void setChannelsMonitorMixersView(bool mixers);
 
 void onMainViewMenu(const char * result)
 {
-#if defined(TYVOR_HOME)
-  if (result == STR_CHANNELS_MONITOR) {
-    setChannelsMonitorMixersView(false);
-    pushMenu(menuChannelsView);
-  }
-  else
-#endif
   if (result == STR_RESET_TIMER1) {
     timerReset(0);
   }

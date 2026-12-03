@@ -182,7 +182,24 @@ void rtcInit()
   rtcSetLSEDriveStrength();
 #endif
 
-  // Enable LSE Oscillator
+#if defined(RADIO_SAOLALINKV1)
+  // Fast bounded LSE startup (max 100 ms) so cold boot without coin cell never
+  // stalls the OLED startup ring for 1-5 seconds; fall back to LSI if needed.
+  __HAL_RCC_LSE_CONFIG(RCC_LSE_ON);
+  uint32_t lseStart = HAL_GetTick();
+  while (!__HAL_RCC_GET_FLAG(RCC_FLAG_LSERDY) && (HAL_GetTick() - lseStart) < 100U) {}
+  if (__HAL_RCC_GET_FLAG(RCC_FLAG_LSERDY)) {
+    __HAL_RCC_RTC_CLKPRESCALER(RCC_RTCCLKSOURCE_LSE);
+    __HAL_RCC_RTC_CONFIG(RCC_RTCCLKSOURCE_LSE);
+  } else {
+    __HAL_RCC_LSI_ENABLE();
+    uint32_t lsiStart = HAL_GetTick();
+    while (!__HAL_RCC_GET_FLAG(RCC_FLAG_LSIRDY) && (HAL_GetTick() - lsiStart) < 50U) {}
+    __HAL_RCC_RTC_CLKPRESCALER(RCC_RTCCLKSOURCE_LSI);
+    __HAL_RCC_RTC_CONFIG(RCC_RTCCLKSOURCE_LSI);
+  }
+#else
+  // Enable LSE Oscillator
   RCC_OscInitTypeDef RCC_OscInitStruct = {};
   RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_LSE;
 #if !defined(STM32H7RS) && !defined(STM32H5)
@@ -194,6 +211,7 @@ void rtcInit()
     __HAL_RCC_RTC_CLKPRESCALER(RCC_RTCCLKSOURCE_LSE);
     __HAL_RCC_RTC_CONFIG(RCC_RTCCLKSOURCE_LSE);
   }
+#endif
 
   __HAL_RCC_RTC_ENABLE();
   HAL_RTC_WaitForSynchro(&rtc);

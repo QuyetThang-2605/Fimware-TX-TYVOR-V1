@@ -310,6 +310,11 @@ void boardOff()
   toplcdOff();
 #endif
 
+#if defined(RADIO_SAOLALINKV1) && !defined(BOOT)
+  // Turn OLED off immediately when shutdown finishes so the user knows they can release the button.
+  lcdOff();
+#endif
+
 #if defined(PWR_BUTTON_PRESS)
   while (pwrPressed()) {
     WDG_RESET();

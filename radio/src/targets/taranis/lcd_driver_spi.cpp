@@ -42,7 +42,11 @@
 #else
   #define LCD_CONTRAST_OFFSET            160
 #endif
+#if defined(RADIO_SAOLALINKV1)
+#define RESET_WAIT_DELAY_MS            10  // SSD1309 OLED needs <10 ms after reset
+#else
 #define RESET_WAIT_DELAY_MS            300 // Wait time after LCD reset before first command
+#endif
 #define WAIT_FOR_DMA_END()             do { } while (lcd_busy)
 
 #define LCD_NCS_HIGH()  gpio_set(LCD_NCS_GPIO)
@@ -392,7 +396,9 @@ void lcdReset()
 {
   LCD_NCS_HIGH();
   LCD_RST_LOW();
-#if LCD_W == 128
+#if defined(RADIO_SAOLALINKV1)
+  delay_ms(5); // SSD1309 datasheet requires >= 3 us reset pulse
+#elif LCD_W == 128
   delay_ms(150);
 #else
   delay_ms(1); // Only 3 us needed according to data-sheet, we use 1 ms

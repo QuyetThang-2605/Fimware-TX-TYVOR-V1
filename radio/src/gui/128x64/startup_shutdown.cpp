@@ -147,8 +147,12 @@ void drawShutdownAnimation(uint32_t duration, uint32_t totalDuration,
     return;
 
 #if defined(TYVOR_POWER_UI)
+#if defined(RADIO_SAOLALINKV1)
+  uint32_t window = totalDuration;
+#else
   // Animate at most one second of an existing hold; never change its deadline.
   uint32_t window = min<uint32_t>(totalDuration, 100);
+#endif
   uint8_t progress = uint64_t(min(duration, window)) * 64 / window;
   if (tyvorShutdownStarted)
     tyvorShutdownProgress = max(tyvorShutdownProgress, progress);

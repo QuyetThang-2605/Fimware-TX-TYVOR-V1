@@ -13,7 +13,7 @@
     set(CPU_TYPE_FULL STM32F407xE)
     set(ROTARY_ENCODER YES)
     set(USB_CHARGER YES)
-    set(PXX2 ON)
+    set(PXX2 OFF)
     set(ENABLE_SERIAL_PASSTHROUGH ON CACHE BOOL "Enable serial passthrough")
     if (NOT BLUETOOTH)
       set(AUX_SERIAL ON)

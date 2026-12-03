@@ -29,6 +29,10 @@
 #include "os/time.h"
 #include "targets/taranis/saolalink_v1/power_button.h"
 static DeveboxPowerButton deveboxPowerButton;
+#elif defined(RADIO_SAOLALINKV1) && !defined(BOOT)
+static bool saolalinkPwrArmed = false;
+bool pwrRawPressed() { return !gpio_read(PWR_SWITCH_GPIO); }
+bool pwrUsbVbusPresent() { return gpio_read(USB_GPIO_VBUS) != 0; }
 #endif
 
 void pwrInit()
@@ -39,8 +43,12 @@ void pwrInit()
   deveboxPowerButton.reset();
   gpio_init(SAOLALINK_RF_BOOT_GPIO, GPIO_IN, GPIO_PIN_SPEED_LOW);
 #elif defined(RADIO_SAOLALINKV1) && !defined(BOOT)
-  // Latch PD0 POWER_HOLD immediately so USB/reset boot stays powered.
-  pwrOn();
+  // On USB/reset boot latch PD0 immediately; on battery wait for 2s hold in edgeTxInit.
+  gpio_init(USB_GPIO_VBUS, GPIO_IN, GPIO_PIN_SPEED_LOW);
+  if (WAS_RESET_BY_WATCHDOG_OR_SOFTWARE() || gpio_read(USB_GPIO_VBUS)) {
+    pwrOn();
+  }
+  saolalinkPwrArmed = false;
   gpio_init(SAOLALINK_RF_BOOT_GPIO, GPIO_IN, GPIO_PIN_SPEED_LOW);
 #endif
 
@@ -141,6 +149,17 @@ bool pwrPressed()
   return false; // Keep the installed USB DFU loader's behavior unchanged.
 #else
   return deveboxPowerButton.update(!gpio_read(PWR_SWITCH_GPIO), time_get_ms());
+#endif
+#elif defined(RADIO_SAOLALINKV1)
+#if defined(BOOT)
+  return false;
+#else
+  bool raw = !gpio_read(PWR_SWITCH_GPIO);
+  if (!saolalinkPwrArmed) {
+    if (!raw) saolalinkPwrArmed = true;
+    return false;
+  }
+  return raw;
 #endif
 #endif
 #if defined(RADIO_C14) && defined(DEBUG_SEGGER_RTT)

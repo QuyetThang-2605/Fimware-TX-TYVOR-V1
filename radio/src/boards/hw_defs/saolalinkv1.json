@@ -187,8 +187,8 @@
   ],
   "keys": [
     {
-      "gpio": "GPIOD",
-      "pin": "LL_GPIO_PIN_2",
+      "gpio": "GPIOC",
+      "pin": "LL_GPIO_PIN_5",
       "active_low": true,
       "key": "KEY_EXIT",
       "name": "EXIT",
@@ -227,8 +227,8 @@
       "label": "MDL"
     },
     {
-      "gpio": "GPIOC",
-      "pin": "LL_GPIO_PIN_5",
+      "gpio": "GPIOD",
+      "pin": "LL_GPIO_PIN_2",
       "active_low": true,
       "key": "KEY_TELE",
       "name": "TELE",

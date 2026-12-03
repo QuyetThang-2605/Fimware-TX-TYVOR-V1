@@ -337,6 +337,12 @@ void setTopBatteryValue(uint32_t volts);
   #define VBAT_DIV_R1         20 // kOhms
   #define VBAT_DIV_R2         10 // kOhms
   #define VBAT_MOSFET_DROP    0  // No fixed Pocket voltage-drop compensation
+#elif defined(RADIO_SAOLALINKV1)
+  // Custom SaolaLink V1 PCB (Power.kicad_sch):
+  // SYS_BAT -- R94 (100k) -- PC0/ADC1_IN10 -- R95 (47k) -- GND; C75 100nF.
+  #define VBAT_DIV_R1         100 // kOhms
+  #define VBAT_DIV_R2         47  // kOhms
+  #define VBAT_MOSFET_DROP    0
 #elif defined(RADIO_TLITE)
   #define BATTERY_DIVIDER 27500    // TODO: fix when we have proper schematics
   #define VOLTAGE_DROP 20

@@ -470,7 +470,7 @@ void generalDefault()
   g_eeGeneral.USBMode = USB_UNSELECTED_MODE; // Ask (HID / SD / Serial) on USB plug
 #endif
   serialSetMode(SP_VCP, UART_MODE_CLI);
-  g_eeGeneral.pwrOffSpeed = 0; // YAML delay 0 means hold for 2 seconds.
+  g_eeGeneral.pwrOffSpeed = 0; // YAML delay 0 means hold for 2 seconds (0.25s + 1.75s).
   g_eeGeneral.internalModule = MODULE_TYPE_CROSSFIRE;
   g_eeGeneral.internalModuleBaudrate = CROSSFIRE_INDEX_TO_STORE(1); // 400 kbaud
   g_eeGeneral.speakerVolume = VOLUME_LEVEL_MAX - VOLUME_LEVEL_DEF; // 100% speaker volume
@@ -1613,14 +1613,42 @@ void edgeTxInit()
     startSplash();
 
 #if !defined(COLORLCD)
-  // TODO add a function for this (duplicated)
   menuHandlers[0] = menuMainView;
   menuHandlers[1] = menuModelSelect;
+#endif
 
-  lcdRefreshWait();
-  lcdClear();
-  lcdRefresh();
-  lcdRefreshWait();
+#if defined(RADIO_SAOLALINKV1) && !defined(SAOLALINK_DEVEBOX)
+  extern bool pwrRawPressed();
+  extern bool pwrUsbVbusPresent();
+  if (!WAS_RESET_BY_WATCHDOG_OR_SOFTWARE() && !pwrUsbVbusPresent()) {
+    // Draw the startup ring immediately (no blank clear first) for ~1.25s, then latch & show TYVOR owl.
+    tmr10ms_t start = get_tmr10ms();
+    tmr10ms_t dur = 0;
+    while (pwrRawPressed()) {
+      WDG_RESET();
+      dur = get_tmr10ms() - start;
+      drawStartupAnimation(dur + 8, 125);
+      if (dur >= 120) break;
+      sleep_ms(10);
+    }
+    if (dur < 120) {
+      boardOff();
+    }
+    pwrOn();
+#if defined(TYVOR_POWER_UI)
+    lcdRefreshWait();
+    drawTyvorSplashFrame();
+    lcdRefresh();
+#endif
+  } else
+#endif
+#if !defined(COLORLCD)
+  {
+    lcdRefreshWait();
+    lcdClear();
+    lcdRefresh();
+    lcdRefreshWait();
+  }
 #endif
 
   // Load radio.yml so radio settings can be used
@@ -1658,7 +1686,7 @@ void edgeTxInit()
   currentBacklightBright = requiredBacklightBright = g_eeGeneral.getBrightness();
   BACKLIGHT_ENABLE(); // we start the backlight during the startup animation
 
-#if defined(TYVOR_POWER_UI)
+#if defined(TYVOR_POWER_UI) && !defined(RADIO_SAOLALINKV1)
   // OLED + radio settings are ready. Give feedback before SD/model/Lua loading,
   // without changing the power latch, startup checks or their execution order.
   // Keep the ring at zero during init; waitSplash arms the timed 1.2 s overlay.
@@ -2079,7 +2107,11 @@ uint32_t pwrCheck()
       if (g_eeGeneral.backlightMode != e_backlight_mode_off) {
         BACKLIGHT_ENABLE();
       }
+#if defined(RADIO_SAOLALINKV1) && !defined(SAOLALINK_DEVEBOX)
+      if (get_tmr10ms() - pwr_press_time > 175) { // 0.25s delay + 1.50s shutdown ring
+#else
       if (get_tmr10ms() - pwr_press_time > PWR_PRESS_SHUTDOWN_DELAY()) {
+#endif
 #if defined(COLORLCD)
         bool usbConfirmed = !pwrUsbNeedsConfirmation();
         bool modelConnectedConfirmed = !TELEMETRY_STREAMING() || g_eeGeneral.disableRssiPoweroffAlarm;
@@ -2190,7 +2222,15 @@ uint32_t pwrCheck()
         return e_power_off;
       }
       else {
+#if defined(RADIO_SAOLALINKV1) && !defined(SAOLALINK_DEVEBOX)
+        tmr10ms_t held = pwrPressedDuration();
+        if (held < 25) {
+          return e_power_on; // Wait 0.25s before showing the 1.50s shutdown ring
+        }
+        drawShutdownAnimation(held - 25, 150, message);
+#else
         drawShutdownAnimation(pwrPressedDuration(), PWR_PRESS_SHUTDOWN_DELAY(), message);
+#endif
         return e_power_press;
       }
     }
