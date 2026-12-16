@@ -47,13 +47,49 @@ const TyvorFcArmConfig& tyvorFcArmSettings() { return fcConfig; }
 
 struct FcArmReading { TyvorArmState arm; const char* reason; };
 
+static FcArmReading readAutoCrsfFmArm()
+{
+  using S = TyvorArmState;
+  if (!TELEMETRY_STREAMING()) return {S::Unknown, "No telemetry"};
+  const tmr10ms_t now = get_tmr10ms();
+  int fmIndex = -1;
+  for (unsigned i = 0; i < MAX_TELEMETRY_SENSORS; ++i) {
+    const auto& s = g_model.telemetrySensors[i];
+    if (s.isAvailable() && s.type == TELEM_TYPE_CUSTOM &&
+        s.id == FLIGHT_MODE_ID && !s.instance && !s.subId && s.unit == UNIT_TEXT) {
+      if (fmIndex >= 0) return {S::Unknown, "Duplicate FM"};
+      fmIndex = int(i);
+    }
+  }
+  if (fmIndex < 0) return {S::Unknown, "No FM sensor"};
+  const auto& item = telemetryItems[fmIndex];
+  if (!tyvorFlightSensorFresh(true, item.timeout, TELEMETRY_SENSOR_TIMEOUT_START, 12) ||
+      !tyvorFlightReceivedRecently(now, item.tyvorReceivedAt, 192)) {
+    return {S::Unknown, "FM stale"};
+  }
+  char mode[17];
+  if (!tyvorFlightModeText(item.text, sizeof(item.text), mode)) {
+    return {S::Unknown, "Empty FM"};
+  }
+  const size_t len = strlen(mode);
+  if (!strcmp(mode, "FS") || !strcmp(mode, "!FS!")) {
+    return {S::Unknown, "Failsafe"};
+  }
+  if (mode[len - 1] == '*' || mode[len - 1] == '!' ||
+      !strcmp(mode, "OK") || !strcmp(mode, "WAIT")) {
+    return {S::Disarmed, "Auto FM DISARMED"};
+  }
+  return {S::Armed, "Auto FM ARMED"};
+}
+
 static FcArmReading readFcArm()
 {
   using S = TyvorArmState;
   if (invalidConfig) return {S::Unknown, "FC config invalid"};
   if (fcConfig.profile == TyvorFcArmProfile::Unconfigured) {
     auto arm = tyvorFlightTimerArm();
-    return {arm, arm == S::Unknown ? "Set FC profile + Save" : "Verified RAW 0/1"};
+    if (arm != S::Unknown) return {arm, "Verified RAW 0/1"};
+    return readAutoCrsfFmArm();
   }
   if (fcConfig.profile != TyvorFcArmProfile::Betaflight455) return {S::Unknown, "Unsupported FC"};
   if (!fcConfig.sensor) return {S::Unknown, "Select FM + Save"};

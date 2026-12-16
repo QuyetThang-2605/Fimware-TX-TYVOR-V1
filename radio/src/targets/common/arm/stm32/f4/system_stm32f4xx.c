@@ -166,6 +166,35 @@ const uint8_t APBPrescTable[8]  = {0, 0, 0, 0, 1, 2, 3, 4};
   */
 void SystemInit(void)
 {
+#if defined(BOOT) && defined(RADIO_SAOLALINKV1) && !defined(SAOLALINK_DEVEBOX)
+  /* Cold power-on while holding ENTER (PD14 active-low): jump straight to
+     STM32F407 System Memory ROM DFU (0x1FFF0000) BEFORE any PLL/HSE/Flash/USB
+     initialization so ROM DFU sees a 100% hardware-reset chip state. */
+  if ((RCC->CSR & (RCC_CSR_SFTRSTF | RCC_CSR_IWDGRSTF | RCC_CSR_WWDGRSTF)) == 0U) {
+    RCC->AHB1ENR |= RCC_AHB1ENR_GPIODEN;
+    (void)RCC->AHB1ENR;
+    /* PD14 input with pull-up */
+    GPIOD->MODER &= ~(3UL << (14U * 2U));
+    GPIOD->PUPDR = (GPIOD->PUPDR & ~(3UL << (14U * 2U))) | (1UL << (14U * 2U));
+    /* Wait ~10ms at 16 MHz HSI for external 10k/100nF RC on PD14 to settle */
+    for (volatile uint32_t d = 0; d < 40000U; ++d) {}
+    if ((GPIOD->IDR & (1UL << 14U)) == 0U) {
+      /* Latch PD0 (POWER_HOLD) HIGH so battery-powered boot also stays alive */
+      GPIOD->BSRR = (1UL << 0U);
+      GPIOD->MODER = (GPIOD->MODER & ~(3UL << 0U)) | (1UL << 0U);
+      /* Remap System Memory to 0x00000000 and jump to STM32 ROM DFU */
+      RCC->APB2ENR |= RCC_APB2ENR_SYSCFGEN;
+      (void)RCC->APB2ENR;
+      SYSCFG->MEMRMP = 0x01U;
+      __DSB();
+      __ISB();
+      __set_MSP(*(volatile uint32_t *)0x1FFF0000U);
+      ((void (*)(void))(*(volatile uint32_t *)0x1FFF0004U))();
+      while (1) {}
+    }
+  }
+#endif
+
   /* FPU settings ------------------------------------------------------------*/
   #if (__FPU_PRESENT == 1) && (__FPU_USED == 1)
     SCB->CPACR |= ((3UL << 10*2)|(3UL << 11*2));  /* set CP10 and CP11 Full Access */

@@ -187,8 +187,8 @@
   ],
   "keys": [
     {
-      "gpio": "GPIOC",
-      "pin": "LL_GPIO_PIN_5",
+      "gpio": "GPIOD",
+      "pin": "LL_GPIO_PIN_7",
       "active_low": true,
       "key": "KEY_EXIT",
       "name": "EXIT",
@@ -211,8 +211,8 @@
       "label": "PAGE<"
     },
     {
-      "gpio": "GPIOD",
-      "pin": "LL_GPIO_PIN_7",
+      "gpio": "GPIOC",
+      "pin": "LL_GPIO_PIN_5",
       "active_low": true,
       "key": "KEY_PAGEDN",
       "name": "PAGEDN",
@@ -339,6 +339,7 @@
   },
   "rotenc": {
     "rotary_encoder_inverted": true,
+    "rotary_encoder_granularity": 4,
     "rotary_encoder_gpio": "GPIOE",
     "rotary_encoder_gpio_pin_a": "LL_GPIO_PIN_9",
     "rotary_encoder_gpio_pin_b": "LL_GPIO_PIN_14",

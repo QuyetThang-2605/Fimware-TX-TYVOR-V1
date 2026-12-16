@@ -1,6 +1,7 @@
 #include "edgetx.h"
 #include "tyvor_flight_timer.h"
 #if defined(TYVOR_FLIGHT_TIMER_UI)
+#include "tyvor_fc_arm.h"
 #include "telemetry/crossfire.h"
 #include "hal/switch_driver.h"
 
@@ -84,7 +85,7 @@ void tyvorFlightTimerPoll()
 {
   if (!loaded) return;
   timerSignal=TyvorArmState::Unknown;
-  if (config.mode==TyvorFlightTimerMode::Auto) timerSignal=tyvorFlightTimerArm();
+  if (config.mode==TyvorFlightTimerMode::Auto) timerSignal=tyvorHomeFcArm();
   else if (config.switchSource && timerSwitchAvailable(config.switchSource))
     timerSignal=getSwitch(config.switchSource) ? TyvorArmState::Armed : TyvorArmState::Disarmed;
   clockState.update(get_tmr10ms(),timerSignal);

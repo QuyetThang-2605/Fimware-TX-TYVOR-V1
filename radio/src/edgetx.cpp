@@ -1783,9 +1783,18 @@ void edgeTxInit()
       storageDirty(EE_GENERAL | EE_MODEL);
     }
   }
-  // Automatically discover CRSF telemetry sensors (RQly, RxBt, FM, Sats, Alt)
-  // when the model has no sensors configured yet so HOME displays live data.
-  if (!g_model.telemetrySensors[0].isAvailable()) {
+  // Automatically discover CRSF telemetry sensors (RQly, RxBt, Bat%, FM, Sats, Alt)
+  // until core FC sensors exist, even if RX link sensors (1RSS..TSNR) were saved first.
+  bool hasBatt = false, hasMode = false, hasSats = false, hasAlt = false;
+  for (uint8_t i = 0; i < MAX_TELEMETRY_SENSORS; ++i) {
+    const auto &s = g_model.telemetrySensors[i];
+    if (!s.isAvailable() || s.type != TELEM_TYPE_CUSTOM || s.subId) continue;
+    if (s.id == BATTERY_ID && s.instance == 0) hasBatt = true;
+    else if (s.id == FLIGHT_MODE_ID && s.instance == 0) hasMode = true;
+    else if (s.id == GPS_ID && s.instance == 5) hasSats = true;
+    else if (s.id == BARO_ALT_ID && s.instance == 0) hasAlt = true;
+  }
+  if (!g_model.telemetrySensors[0].isAvailable() || !hasBatt || !hasMode || !hasSats || !hasAlt) {
     allowNewSensors = true;
   }
 #elif defined(RTC_BACKUP_RAM) && !defined(SIMU)
