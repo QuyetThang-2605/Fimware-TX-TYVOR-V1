@@ -20,6 +20,7 @@
  */
 
 #include "edgetx.h"
+#include "os/time.h"
 #include "hal/adc_driver.h"
 #include "hal/switch_driver.h"
 
@@ -592,11 +593,26 @@ void menuMainView(event_t event)
 #endif
   uint8_t view_base = view & 0x0f;
 
+#if defined(RADIO_SAOLALINKV1)
+  static bool enterHeld = false;
+  static bool enterLongFired = false;
+  static uint32_t enterPressStart = 0;
+  static bool teleHeld = false;
+  static bool teleLongFired = false;
+  static uint32_t telePressStart = 0;
+#endif
+
   switch (event) {
     case EVT_ENTRY:
       killEvents(KEY_EXIT);
       killEvents(KEY_UP);
       killEvents(KEY_DOWN);
+#if defined(RADIO_SAOLALINKV1)
+      enterHeld = keysGetState(KEY_ENTER);
+      enterLongFired = enterHeld;
+      teleHeld = keysGetState(KEY_TELE);
+      teleLongFired = teleHeld;
+#endif
       break;
 
       /* TODO if timer2 is OFF, it's possible to use this timer2 as in er9x...
@@ -617,6 +633,7 @@ void menuMainView(event_t event)
 #endif
       break;
 
+#if !defined(RADIO_SAOLALINKV1)
     case EVT_KEY_CONTEXT_MENU:
       if (modelHasNotes()) {
         POPUP_MENU_ADD_ITEM(STR_VIEW_NOTES);
@@ -624,6 +641,7 @@ void menuMainView(event_t event)
 
       POPUP_MENU_START(onMainViewMenu, 3, STR_RESET_SUBMENU, STR_STATISTICS, STR_ABOUT_US);
       break;
+#endif
 
 #if defined(EVT_KEY_LAST_MENU)
     case EVT_KEY_LAST_MENU:
@@ -693,6 +711,59 @@ void menuMainView(event_t event)
 #endif
       break;
   }
+
+#if defined(RADIO_SAOLALINKV1)
+  if (popupMenuItemsCount > 0 || warningText) {
+    // Do not intercept ENTER/TELE while a popup or warning dialog is active.
+    enterHeld = keysGetState(KEY_ENTER);
+    enterLongFired = true;
+    teleHeld = keysGetState(KEY_TELE);
+    teleLongFired = true;
+  } else {
+    const uint32_t now = time_get_ms();
+    const bool enterDown = keysGetState(KEY_ENTER);
+    if (enterDown) {
+      if (!enterHeld) {
+        enterHeld = true;
+        enterLongFired = false;
+        enterPressStart = now;
+      } else if (!enterLongFired && (uint32_t)(now - enterPressStart) >= 1000U) {
+        // Hold ENTER for 1.0s on HOME -> open SYS
+        enterLongFired = true;
+        killEvents(KEY_ENTER);
+        AUDIO_KEY_PRESS();
+        pushMenu(menuTabGeneral[0].menuFunc);
+      }
+    } else if (enterHeld) {
+      enterHeld = false;
+      if (!enterLongFired) {
+        // Short press ENTER on HOME -> open MDL
+        killEvents(KEY_ENTER);
+        pushMenu(menuModelSelect);
+      }
+    }
+
+    const bool teleDown = keysGetState(KEY_TELE);
+    if (teleDown) {
+      if (!teleHeld) {
+        teleHeld = true;
+        teleLongFired = false;
+        telePressStart = now;
+      } else if (!teleLongFired && (uint32_t)(now - telePressStart) >= 3000U) {
+        // Hold TELE for 3.0s on HOME -> open Reset / Statistics / About popup
+        teleLongFired = true;
+        killEvents(KEY_TELE);
+        AUDIO_KEY_PRESS();
+        if (modelHasNotes()) {
+          POPUP_MENU_ADD_ITEM(STR_VIEW_NOTES);
+        }
+        POPUP_MENU_START(onMainViewMenu, 3, STR_RESET_SUBMENU, STR_STATISTICS, STR_ABOUT_US);
+      }
+    } else if (teleHeld) {
+      teleHeld = false;
+    }
+  }
+#endif
 
 #if defined(TYVOR_HOME)
   // HOME navigation is single-page above; diagnostic monitors remain available
