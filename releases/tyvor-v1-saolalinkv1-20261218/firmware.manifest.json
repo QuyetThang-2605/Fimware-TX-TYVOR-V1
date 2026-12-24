@@ -1,0 +1,13 @@
+{
+  "version": "TYVOR V1 Latest (saolalink-v1-pcb)",
+  "profile": "saolalink-v1-pcb",
+  "pcbrev": "SAOLALINK_V1",
+  "kind": "firmware",
+  "file": "firmware.bin",
+  "sha256": "5ec6077f5f1d5314245c553049a29f486a6bb384d178a4832b883370bfbbec0c",
+  "size": 508252,
+  "address": "0x08000000",
+  "bootloader_included": true,
+  "commit": "789bfb28e81cd97d10cfdffda59d0bdaa4261397",
+  "built_at": "2026-12-18T10:41:24+07:00"
+}
