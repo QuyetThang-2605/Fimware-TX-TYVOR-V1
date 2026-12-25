@@ -20,6 +20,9 @@
  */
 
 #include "edgetx.h"
+#if defined(RADIO_SAOLALINKV1)
+#include "telemetry/crossfire.h"
+#endif
 
 #define STATUS_BAR_Y     (7*FH+1)
 
@@ -193,3 +196,71 @@ bool displayTelemetryScreen()
 
   return true;
 }
+
+#if defined(RADIO_SAOLALINKV1)
+static int8_t findTyvorCrsfSensor(uint8_t id, uint8_t instance)
+{
+  for (uint8_t i = 0; i < MAX_TELEMETRY_SENSORS; ++i) {
+    const auto &s = g_model.telemetrySensors[i];
+    if (s.isAvailable() && s.type == TELEM_TYPE_CUSTOM && !s.subId &&
+        s.id == id && s.instance == instance) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+static void drawTyvorFpvField(coord_t xLabel, coord_t xVal, coord_t y,
+                              const char *label, int8_t idx)
+{
+  lcdDrawText(xLabel, y, label, SMLSIZE);
+  if (idx >= 0 && TELEMETRY_STREAMING() && telemetryItems[idx].isAvailable()) {
+    LcdFlags att = RIGHT | SMLSIZE;
+    if (telemetryItems[idx].isOld()) {
+      att |= INVERS | BLINK;
+    }
+    drawSourceValue(xVal, y, MIXSRC_FIRST_TELEM + 3 * idx, att);
+  } else {
+    lcdDrawText(xVal, y, "--", RIGHT | SMLSIZE);
+  }
+}
+
+void displayTyvorFpvTelemetryScreen()
+{
+  drawTelemetryTopBar();
+  lcdDrawSolidVerticalLine(63, 8, 47);
+
+  int8_t idxBat = findTyvorCrsfSensor(BATTERY_ID, 0);
+  int8_t idxCur = findTyvorCrsfSensor(BATTERY_ID, 1);
+  int8_t idxCap = findTyvorCrsfSensor(BATTERY_ID, 2);
+  if (idxCap < 0) idxCap = findTyvorCrsfSensor(BATTERY_ID, 3);
+  int8_t idxAlt = findTyvorCrsfSensor(BARO_ALT_ID, 0);
+  if (idxAlt < 0) idxAlt = findTyvorCrsfSensor(GPS_ID, 4);
+  int8_t idxSat = findTyvorCrsfSensor(GPS_ID, 5);
+
+  int8_t idxLq  = findTyvorCrsfSensor(LINK_ID, 2);
+  int8_t idxRss = findTyvorCrsfSensor(LINK_ID, 0);
+  int8_t idxPwr = findTyvorCrsfSensor(LINK_ID, 6);
+  if (idxPwr < 0) idxPwr = findTyvorCrsfSensor(LINK_TX_ID, 1);
+  int8_t idxSpd = findTyvorCrsfSensor(GPS_ID, 2);
+  int8_t idxFm  = findTyvorCrsfSensor(FLIGHT_MODE_ID, 0);
+
+  // Left column: Drone power & nav | Right column: RF link & flight mode
+  drawTyvorFpvField(1,  61, 10, "BAT", idxBat);
+  drawTyvorFpvField(66, 127, 10, "LQ",  idxLq);
+
+  drawTyvorFpvField(1,  61, 19, "CUR", idxCur);
+  drawTyvorFpvField(66, 127, 19, "RSS", idxRss);
+
+  drawTyvorFpvField(1,  61, 28, "CAP", idxCap);
+  drawTyvorFpvField(66, 127, 28, "PWR", idxPwr);
+
+  drawTyvorFpvField(1,  61, 37, "ALT", idxAlt);
+  drawTyvorFpvField(66, 127, 37, "SPD", idxSpd);
+
+  drawTyvorFpvField(1,  61, 46, "SAT", idxSat);
+  drawTyvorFpvField(66, 127, 46, "FM",  idxFm);
+
+  displayRssiLine();
+}
+#endif

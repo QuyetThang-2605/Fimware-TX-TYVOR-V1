@@ -71,9 +71,14 @@ void menuViewTelemetry(event_t event)
     }
   }
 
+#if defined(RADIO_SAOLALINKV1)
+  extern void displayTyvorFpvTelemetryScreen();
+  displayTyvorFpvTelemetryScreen();
+#else
   drawTelemetryTopBar();
   lcdDrawText(LCD_W / 2, 3 * FH, STR_NO_TELEMETRY_SCREENS, CENTERED);
   displayRssiLine();
+#endif
 }
 
 void showTelemScreen(uint8_t index)
