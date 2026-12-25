@@ -4,10 +4,10 @@
   "pcbrev": "SAOLALINK_V1",
   "kind": "firmware",
   "file": "firmware.bin",
-  "sha256": "3e3c5c81a65f751f9b025c531f88f2dcb30152bf63169db3cf58322ae7e4e100",
+  "sha256": "6b2385624d1ba604a4e3a0ffa157f361a1fd737349615608616a6cf1738be5cb",
   "size": 508788,
   "address": "0x08000000",
   "bootloader_included": true,
-  "commit": "14715ded1cae2b168c8bb71a6d1b3761b6f40094",
-  "built_at": "2026-12-25T10:25:50+07:00"
+  "commit": "d42dd4741fdd615b57399a775d323f4043af2303",
+  "built_at": "2026-12-25T10:30:00+07:00"
 }
